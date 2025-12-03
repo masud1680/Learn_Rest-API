@@ -49,7 +49,7 @@ def view_category(request):
         return Response(serializers.data, status=status.HTTP_200_OK)
     if request.method == 'POST':
         serializers = CategorySerializer(data=request.data)
-        if serializers.is_valid():
+        if serializers.is_valid(): 
             serializers.save()
             return Response(serializers.data, status=status.HTTP_201_CREATED)
         
