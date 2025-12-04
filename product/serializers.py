@@ -18,11 +18,6 @@ class ProductSerializers(serializers.ModelSerializer):
     # show all category ditels
     # category = CategorySerializer() 
     
-    #show specific category hyperlink
-    category = serializers.HyperlinkedRelatedField(
-        queryset =  CategoryModel.objects.all(),
-        view_name = 'view-specific-category'
-    )
 
     price_with_tax = serializers.SerializerMethodField(
         method_name='calculate_tax'
