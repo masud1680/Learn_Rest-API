@@ -4,42 +4,44 @@ from product.serializers import ProductSerializers, CategorySerializer
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.views import APIView
+
 
 # Create your views here.
 
-@api_view(['GET', 'POST'])
-def view_products(request):
-    if request.method == 'POST':
-        serializer = ProductSerializers(data = request.data, )
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        
-    if request.method == 'GET':
+
+
+
+class ViewProducts(APIView):
+    def get(self, request):
         products = ProductModel.objects.all()
-        serializer = ProductSerializers(products, many=True, context={'request' : request})
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-
-    return Response( status=status.HTTP_400_BAD_REQUEST)
-
-@api_view(['GET', 'PUT', 'DELETE'])
-def view_spacific_products(request, pk):
-    products = get_object_or_404(ProductModel, pk = pk)
-
-    if request.method == 'GET':        
-        serializer = ProductSerializers(products, context= {'request' : request})
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    if request.method == 'PUT':
-        serializer = ProductSerializers(products, data = request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_426_UPGRADE_REQUIRED)
-    if request.method == 'DELETE':
-        products.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        serializers = ProductSerializers(products, many=True, context={'request' : request})
+        return Response(serializers.data, status=status.HTTP_200_OK)
     
-    return Response(serializer.error_messages, status=status.HTTP_400_BAD_REQUEST)
+    def post(self, request):
+        serializer = ProductSerializers(data= request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+        
+
+
+class ViewSpacificproduct(APIView):
+    def get(self, request, pk):
+        product = get_object_or_404(ProductModel, pk=pk)
+        serializer = ProductSerializers(product, context={"request": request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    def put(self, request, pk):
+        product = get_object_or_404(ProductModel, pk=pk)
+        serializer = ProductSerializers(product, data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_426_UPGRADE_REQUIRED)
+    def delete(self, request, pk):
+        product = get_object_or_404(ProductModel, pk=pk)
+        product.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 @api_view(['GET', 'POST'])
 def view_category(request):
@@ -55,6 +57,17 @@ def view_category(request):
         
     return Response(status=status.HTTP_404_NOT_FOUND)
 
+class ViewCategory(APIView):
+    def get(self,request):
+        categorys = CategoryModel.objects.all()
+        serializer = CategorySerializer(categorys, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    def post(self,request):
+        serializer = CategorySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
 @api_view(['GET', 'PUT', 'DELETE'])
 def view_specific_category(request, pk):
     category = get_object_or_404(CategoryModel, pk = pk)
@@ -69,5 +82,22 @@ def view_specific_category(request, pk):
             return Response(serializers.data, status=status.HTTP_426_UPGRADE_REQUIRED)
     
     if request.method == 'DELETE':
+        category.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+    
+
+class ViewSpecificCategory(APIView):
+    def get(self, request, pk):
+        category = get_object_or_404(CategoryModel, pk=pk)
+        serializer = CategorySerializer(category)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    def put(self, request, pk):
+        category = get_object_or_404(CategoryModel, pk=pk)
+        serializer = CategorySerializer(category , data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_426_UPGRADE_REQUIRED)
+    def delete(self, request, pk):
+        category = get_object_or_404(CategoryModel, pk=pk)
         category.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

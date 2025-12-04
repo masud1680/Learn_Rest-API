@@ -1,6 +1,6 @@
 from django.urls import path
-from product.views import view_products, view_spacific_products
+from product import views
 urlpatterns = [
-    path('', view_products, name="products"),
-    path('<int:pk>', view_spacific_products, name="spacific-products"),
+    path('', views.ViewProducts.as_view(), name="products"),
+    path('<int:pk>', views.ViewSpacificproduct.as_view(), name="spacific-products"),
 ]
