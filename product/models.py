@@ -28,3 +28,28 @@ class ProductModel(models.Model):
 
     def __str__(self):
         return self.name
+    
+
+class ReviewModel(models.Model):
+    product = models.ForeignKey(ProductModel,  on_delete=models.CASCADE)
+    name = models.CharField(max_length=250)
+    description = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+    
+
+
+# step to build an API
+# Model
+# Serializer
+# Viewset
+# router
+
+"""
+<Product: Laptop> id, name
+product_id
+product_name
+"""

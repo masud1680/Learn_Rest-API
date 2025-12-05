@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404
-from product.models import ProductModel, CategoryModel
-from product.serializers import ProductSerializers, CategorySerializer
+from product.models import ProductModel, CategoryModel, ReviewModel
+from product.serializers import ProductSerializers, CategorySerializer, ReviewSerializer
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.viewsets import ModelViewSet
@@ -25,6 +25,16 @@ class ProductViewSet(ModelViewSet):
 class CategoryViewSet(ModelViewSet):
     queryset = CategoryModel.objects.all()
     serializer_class = CategorySerializer
+
+class ReviewViewSet(ModelViewSet):
+    # queryset = ReviewModel.objects.all()
+    serializer_class = ReviewSerializer
+    def get_queryset(self):
+        return ReviewModel.objects.filter(product_id = self.kwargs['product_pk'])
+
+    def get_serializer_context(self):
+        return {'product_id' : self.kwargs['product_pk']}
+    
     
 
 

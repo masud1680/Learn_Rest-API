@@ -1,16 +1,21 @@
 from django.urls import path, include
-from rest_framework.routers import DefaultRouter
-from rest_framework import routers
+from rest_framework_nested import routers
 from product import views
-routers = DefaultRouter()
-routers.register('products', views.ProductViewSet)
-routers.register('categorys', views.CategoryViewSet)
 
-urlpatterns = routers.urls
 
-# urlpatterns = [
-#     path('', include('router.urls')),
+router = routers.DefaultRouter()
+router.register('products', views.ProductViewSet, basename='view-products')
+router.register('categorys', views.CategoryViewSet)
 
-#     # you can use other any type of urls
-#     # path('categorys/', include('product.category_urls')),
-# ]
+product_router = routers.NestedDefaultRouter(router, 'products', lookup="product")
+product_router.register('reviews', views.ReviewViewSet, basename="view-reviews")
+
+
+
+urlpatterns = [
+    path('', include(router.urls)),
+    path('', include(product_router.urls)),
+
+    # you can use other any type of urls
+    # path('categorys/', include('product.category_urls')),
+]

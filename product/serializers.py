@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from product.models import ProductModel, CategoryModel
+from product.models import ProductModel, CategoryModel, ReviewModel
 from decimal import Decimal
 
 
@@ -27,8 +27,12 @@ class ProductSerializers(serializers.ModelSerializer):
         return round(product.price * Decimal(1.1), 2)
 
 
-# class ViewSpecificProductSerializers(serializers.ModelSerializer):
-#     class Meta:
-#         model = ProductModel
-#         fields
+class ReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReviewModel
+        fields = ['id', 'name', 'description']
+    
+    def create(self, validated_data):
+        product_id = self.context['product_id']
+        return ReviewModel.objects.create(product_id = product_id, **validated_data)
 
